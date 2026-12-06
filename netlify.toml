@@ -1,0 +1,9 @@
+# Configuración de Netlify
+# Web estática: no hay comando de compilación y solo se publica la carpeta web/
+# (README.md, DESPLIEGUE.md y el resto del repositorio no quedan accesibles).
+[build]
+  publish = "web"
+  command = ""
+
+# Las cabeceras de seguridad (CSP, HSTS, etc.) están en web/_headers,
+# que Netlify lee igual que Cloudflare Pages.
