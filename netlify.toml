@@ -6,4 +6,4 @@
   command = ""
 
 # Las cabeceras de seguridad (CSP, HSTS, etc.) están en web/_headers,
-# que Netlify lee igual que Cloudflare Pages.
+# que Netlify lee automáticamente.

@@ -1,6 +1,6 @@
-# Despliegue de iavirtualsolutions.com en Cloudflare Pages
+# Despliegue de iavirtualsolutions.com (Netlify + DNS en Cloudflare)
 
-Lo que se sube es la carpeta `web/` (o el zip `iavirtualsolutions-web.zip`). Este archivo no se sube.
+Lo que se publica es la carpeta `web/`. Este archivo está en el repositorio, pero no se publica.
 
 ## 0. Antes de subir: completa 2 cosas
 
@@ -33,38 +33,35 @@ Lo que se sube es la carpeta `web/` (o el zip `iavirtualsolutions-web.zip`). Est
 > Si cambias la línea `<script>document.documentElement.className='js'</script>` de `index.html`,
 > hay que actualizar su hash en `_headers` (o las animaciones no se activarán). No la toques.
 
-## 1. Crear el proyecto (subida directa, sin GitHub)
+## 1. Publicación (Netlify conectado a GitHub)
 
-1. Cloudflare → **Workers y Pages** → **Crear** → pestaña **Pages** → **Subir recursos (Upload assets)**.
-2. Nombre del proyecto: `iavirtualsolutions` → Crear proyecto.
-3. Arrastra la **carpeta `web`** (o el zip) → **Implementar sitio**.
-4. Comprueba que funciona en `https://iavirtualsolutions.pages.dev`.
+- Proyecto de Netlify: `iavirtualsolutions` → https://iavirtualsolutions.netlify.app
+- Repositorio: `ricarmalush/iavirtualsolutions-web` (privado). La app de Netlify en GitHub
+  solo tiene acceso a este repositorio.
+- Cada `git push` a `main` se publica solo. La configuración está en `netlify.toml`
+  (sin comando de compilación, se publica solo la carpeta `web`).
 
-Para actualizar más adelante: proyecto → **Crear nueva implementación** → sube la carpeta de nuevo.
+> Se usa Netlify y no Cloudflare Pages porque, durante los partidos de LaLiga, en España se bloquean
+> IP compartidas de Cloudflare y la web dejaba de cargar.
 
-## 2. Conectar el dominio (sin tocar el correo)
+## 2. Dominio y DNS (en Cloudflare, sin tocar el correo)
 
-Antes de nada, en **DNS → Registros**, mira si ya hay registros **A, AAAA o CNAME** con nombre
-`iavirtualsolutions.com` (@) o `www` (por ejemplo, los que puso Base44).
-- Si los hay, **borra solo esos** (A/AAAA/CNAME de `@` y `www`).
-- **No toques** los registros **MX** ni **TXT** (SPF `v=spf1 include:zohomail.eu ~all`, DKIM, DMARC).
+El dominio sigue registrado en Cloudflare y su DNS también. Solo hay **2 registros de la web**,
+los dos en **Solo DNS** (nube gris; con la naranja el tráfico volvería a pasar por Cloudflare):
 
-Después:
-1. Proyecto Pages → **Dominios personalizados** → **Configurar un dominio personalizado** → `iavirtualsolutions.com` → Activar dominio.
-2. Repite con `www.iavirtualsolutions.com`.
-3. Cloudflare crea solo los CNAME (con proxy, nube naranja). El certificado SSL tarda unos minutos.
+| Nombre | Tipo  | Destino                          |
+|--------|-------|----------------------------------|
+| `@`    | CNAME | `apex-loadbalancer.netlify.com`  |
+| `www`  | CNAME | `iavirtualsolutions.netlify.app` |
 
-Comprueba al final en DNS que siguen intactos los MX y TXT de Zoho.
+En Netlify (**Domain management**), `iavirtualsolutions.com` es el dominio principal y `www`
+redirige a él con un 301 (no hace falta ninguna regla en Cloudflare). El certificado HTTPS
+(Let's Encrypt) lo emite y renueva Netlify.
 
-## 3. Redirigir www → sin www (recomendado)
+**No toques** los registros **MX** ni **TXT** (SPF `v=spf1 include:zohomail.eu ~all`, verificación
+de Zoho, DKIM `zoho._domainkey`, DMARC `_dmarc`). Solo puede haber un SPF.
 
-Así Google ve una sola web:
-1. Panel del dominio → **Reglas** → **Reglas de redireccionamiento** → Crear regla → plantilla *Redirect from WWW to root*
-   (o a mano: si *Nombre de host* es igual a `www.iavirtualsolutions.com` → URL dinámica
-   `concat("https://iavirtualsolutions.com", http.request.uri.path)`, código 301, conservar cadena de consulta).
-2. Guardar.
-
-## 4. Pruebas finales
+## 3. Pruebas finales
 
 - [ ] `https://iavirtualsolutions.com` y `https://www.iavirtualsolutions.com` cargan (la segunda redirige).
 - [ ] Envía el formulario de prueba → llega a administracion@ en Zoho (revisa spam la primera vez).
@@ -76,7 +73,7 @@ Así Google ve una sola web:
 
 - **Panel /Admin con base de datos de leads**: no hace falta en una web estática gratis. Cada lead
   te llega por email con nombre, empresa, teléfono, mensaje y UTMs. Si más adelante quieres una tabla
-  con estados, la opción gratuita es Pages Functions + Cloudflare D1, o enviar los leads a un CRM.
+  con estados, se pueden usar Netlify Functions con una base de datos, o enviar los leads a un CRM.
 - **Google Tag Manager / Meta Pixel**: no están incluidos a propósito. En España necesitan un banner de cookies
   con consentimiento previo (no se pueden cargar antes de que el usuario acepte). Cuando vayas a lanzar
   anuncios, se añade el banner + GTM y se actualiza la política de cookies.
