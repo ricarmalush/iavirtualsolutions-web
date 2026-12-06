@@ -1,0 +1,5 @@
+# Finales de línea LF en el repositorio (la web se sirve igual en cualquier sistema)
+* text=auto eol=lf
+*.jpg binary
+*.png binary
+*.webp binary
