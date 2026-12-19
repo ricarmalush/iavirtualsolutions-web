@@ -9,7 +9,9 @@ var CONFIG = {
   // Página de citas de Google Calendar (Calendar > Programación de citas > Compartir > "Insertar en sitio web":
   // copia SOLO la dirección que hay dentro de src="..."). Ej.:
   // "https://calendar.google.com/calendar/appointments/schedules/AcZssZ...?gv=true"
-  googleCalendar: ''
+  googleCalendar: '',
+  // Número de prueba del agente de voz, con prefijo de país. Ej.: "34912345678". Vacío = el botón no se muestra.
+  demoPhone: ''
 };
 // Si un valor está vacío, el botón lleva al formulario de contacto.
 // =====================================================================
@@ -30,13 +32,20 @@ var CONFIG = {
     setLinks('.js-wa', 'https://wa.me/' + CONFIG.whatsapp.replace(/\D/g, '') + '?text=' + encodeURIComponent(CONFIG.whatsappText));
   }
 
+  if (CONFIG.demoPhone) {
+    document.querySelectorAll('.js-demo-call').forEach(function (a) {
+      a.href = 'tel:+' + CONFIG.demoPhone.replace(/\D/g, '');
+      a.hidden = false;
+    });
+  }
+
   // ---------- Agenda de Google (se carga solo al pulsar, por privacidad) ----------
   var calBtn = document.getElementById('load-calendar');
   if (calBtn) {
     var cal = (CONFIG.googleCalendar || '').trim();
     if (!/^https:\/\/calendar\.google\.com\//.test(cal)) {
       calBtn.textContent = 'Déjanos tus datos y te llamamos';
-      document.getElementById('calendar-note').textContent = 'La reserva por internet estará disponible muy pronto. Mientras tanto, usa el formulario o WhatsApp.';
+      document.getElementById('calendar-note').textContent = 'Déjanos tus datos en el formulario o escríbenos por WhatsApp y acordamos contigo día y hora.';
       calBtn.addEventListener('click', function () {
         document.getElementById('formulario').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
       });
