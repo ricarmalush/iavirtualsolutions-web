@@ -9,7 +9,9 @@ var CONFIG = {
   // Página de citas de Google Calendar (Calendar > Programación de citas > Compartir > "Insertar en sitio web":
   // copia SOLO la dirección que hay dentro de src="..."). Ej.:
   // "https://calendar.google.com/calendar/appointments/schedules/AcZssZ...?gv=true"
-  googleCalendar: ''
+  googleCalendar: '',
+  // Número de prueba del agente de voz, con prefijo de país. Ej.: "34912345678". Vacío = el botón no se muestra.
+  demoPhone: ''
 };
 // Si un valor está vacío, el botón lleva al formulario de contacto.
 // =====================================================================
@@ -30,13 +32,20 @@ var CONFIG = {
     setLinks('.js-wa', 'https://wa.me/' + CONFIG.whatsapp.replace(/\D/g, '') + '?text=' + encodeURIComponent(CONFIG.whatsappText));
   }
 
+  if (CONFIG.demoPhone) {
+    document.querySelectorAll('.js-demo-call').forEach(function (a) {
+      a.href = 'tel:+' + CONFIG.demoPhone.replace(/\D/g, '');
+      a.hidden = false;
+    });
+  }
+
   // ---------- Agenda de Google (se carga solo al pulsar, por privacidad) ----------
   var calBtn = document.getElementById('load-calendar');
   if (calBtn) {
     var cal = (CONFIG.googleCalendar || '').trim();
     if (!/^https:\/\/calendar\.google\.com\//.test(cal)) {
       calBtn.textContent = 'Déjanos tus datos y te llamamos';
-      document.getElementById('calendar-note').textContent = 'La reserva por internet estará disponible muy pronto. Mientras tanto, usa el formulario o WhatsApp.';
+      document.getElementById('calendar-note').textContent = 'Déjanos tus datos en el formulario o escríbenos por WhatsApp y acordamos contigo día y hora.';
       calBtn.addEventListener('click', function () {
         document.getElementById('formulario').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
       });
@@ -82,67 +91,6 @@ var CONFIG = {
     items.forEach(function (el) { io.observe(el); });
   } else {
     items.forEach(function (el) { el.classList.add('in'); });
-  }
-
-  // ---------- Conversación animada de WhatsApp ----------
-  var chat = document.getElementById('wa-chat');
-  var sub = document.getElementById('wa-sub');
-  if (chat && !reduceMotion) {
-    var script = Array.prototype.map.call(chat.querySelectorAll('.msg'), function (m) {
-      return { html: m.outerHTML, out: m.classList.contains('out') };
-    });
-    var day = '<span class="wa-day">HOY</span>';
-    var timers = [];
-    var running = false;
-
-    function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
-    function add(html) {
-      var t = document.createElement('div');
-      t.innerHTML = html;
-      var el = t.firstElementChild;
-      chat.appendChild(el);
-      return el;
-    }
-    function play() {
-      running = true;
-      chat.innerHTML = day;
-      var t = 600;
-      script.forEach(function (m) {
-        if (m.out) {
-          later(function () {
-            sub.textContent = 'escribiendo…';
-            sub.className = 'typing-label';
-            add('<div class="typing"><i></i><i></i><i></i></div>');
-          }, t);
-          t += 1400;
-          later(function () {
-            var ty = chat.querySelector('.typing');
-            if (ty) ty.remove();
-            sub.textContent = 'en línea';
-            sub.className = '';
-            add(m.html);
-          }, t);
-          t += 1500;
-        } else {
-          later(function () { add(m.html); }, t);
-          t += 1700;
-        }
-      });
-      later(function () { running = false; play(); }, t + 4500); // repetir en bucle
-    }
-    function stop() {
-      timers.forEach(clearTimeout);
-      timers = [];
-      running = false;
-    }
-    // Solo se anima cuando el móvil está en pantalla
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (en) {
-        if (en[0].isIntersecting) { if (!running) play(); } else { stop(); }
-      }, { threshold: 0.3 }).observe(chat);
-    } else {
-      play();
-    }
   }
 
   // ---------- Formulario de contacto (Web3Forms) ----------
