@@ -4,7 +4,7 @@
 // =====================================================================
 var CONFIG = {
   // Número de WhatsApp con prefijo de país, sin "+" ni espacios. Ej.: "34612345678"
-  whatsapp: '',
+  whatsapp: '34634758400',
   whatsappText: 'Hola, me interesa saber más sobre los agentes de IA para mi negocio.',
   // Página de citas de Google Calendar (Calendar > Programación de citas > Compartir > "Insertar en sitio web":
   // copia SOLO la dirección que hay dentro de src="..."). Ej.:
