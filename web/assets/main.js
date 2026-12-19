@@ -93,6 +93,67 @@ var CONFIG = {
     items.forEach(function (el) { el.classList.add('in'); });
   }
 
+  // ---------- Conversación animada de WhatsApp ----------
+  var chat = document.getElementById('wa-chat');
+  var sub = document.getElementById('wa-sub');
+  if (chat && !reduceMotion) {
+    var script = Array.prototype.map.call(chat.querySelectorAll('.msg'), function (m) {
+      return { html: m.outerHTML, out: m.classList.contains('out') };
+    });
+    var day = '<span class="wa-day">HOY</span>';
+    var timers = [];
+    var running = false;
+
+    function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
+    function add(html) {
+      var t = document.createElement('div');
+      t.innerHTML = html;
+      var el = t.firstElementChild;
+      chat.appendChild(el);
+      return el;
+    }
+    function play() {
+      running = true;
+      chat.innerHTML = day;
+      var t = 600;
+      script.forEach(function (m) {
+        if (m.out) {
+          later(function () {
+            sub.textContent = 'escribiendo…';
+            sub.className = 'typing-label';
+            add('<div class="typing"><i></i><i></i><i></i></div>');
+          }, t);
+          t += 1400;
+          later(function () {
+            var ty = chat.querySelector('.typing');
+            if (ty) ty.remove();
+            sub.textContent = 'en línea';
+            sub.className = '';
+            add(m.html);
+          }, t);
+          t += 1500;
+        } else {
+          later(function () { add(m.html); }, t);
+          t += 1700;
+        }
+      });
+      later(function () { running = false; play(); }, t + 4500); // repetir en bucle
+    }
+    function stop() {
+      timers.forEach(clearTimeout);
+      timers = [];
+      running = false;
+    }
+    // Solo se anima cuando el móvil está en pantalla
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (en) {
+        if (en[0].isIntersecting) { if (!running) play(); } else { stop(); }
+      }, { threshold: 0.3 }).observe(chat);
+    } else {
+      play();
+    }
+  }
+
   // ---------- Formulario de contacto (Web3Forms) ----------
   var form = document.getElementById('contact-form');
   if (!form) return;

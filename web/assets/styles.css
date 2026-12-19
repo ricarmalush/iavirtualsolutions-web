@@ -436,11 +436,9 @@ body { background: var(--bg); }
 .demo-copy li b { color: var(--text); }
 .mascot { width: 300px; border-radius: 26px; overflow: hidden; border: 1px solid rgba(148,187,255,.22); box-shadow: 0 30px 70px -30px rgba(61,220,132,.45); }
 .mascot img { width: 100%; height: auto; }
-.try-card { max-width: 340px; }
-.try-card h3 { font-size: 1.3rem; }
-.try-card p { color: #d7e4fa; }
-.try-card .btn { width: 100%; margin-top: 10px; }
-.try-card .btn[hidden] { display: none; }
+.demo-cta { display: flex; flex-wrap: wrap; gap: 12px; }
+.demo-cta .btn[hidden] { display: none; }
+@media (max-width: 1100px) { .demo-cta { justify-content: center; } }
 .hero-result { font-size: clamp(1.15rem, 2vw, 1.4rem); font-weight: 700; margin: 0 0 12px; }
 
 /* Precios */
@@ -449,6 +447,7 @@ body { background: var(--bg); }
 .plan-price { margin: 8px 0 18px !important; }
 .plan-price b { font-size: 2.4rem; color: var(--ink); }
 .plan-price span { color: var(--ink-muted); margin-left: 4px; }
+.plan-price small { display: block; color: var(--ink-muted); font-size: .85rem; margin-top: 4px; }
 .plan ul { list-style: none; padding: 0; margin: 0 0 24px; display: grid; gap: 10px; text-align: left; color: var(--ink-muted); }
 .plan li { display: flex; gap: 10px; align-items: flex-start; }
 .plan li svg { color: var(--blue); flex: none; margin-top: 4px; }
